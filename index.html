@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f1">
+  <meta name="description" content="ChartLens brings notes, measurements, and encounters into one pregnancy timeline for chart review. Explore the interactive demo.">
+  <title>ChartLens — Pregnancy chart review</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="showcase.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="index.html" aria-label="ChartLens home"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>ChartLens</a>
+      <nav aria-label="Main">
+        <a class="nav-text" href="#workflow">How it works</a>
+        <a class="button button-small button-outline" href="demo/index.html?case=1">Launch demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Chart review for pregnancy outcomes</p>
+          <h1>See the whole pregnancy <em>chart.</em></h1>
+          <p class="intro">ChartLens brings clinical notes, vital signs, lab results, and encounters onto one pregnancy timeline so reviewers can follow the evidence behind an outcome.</p>
+          <div class="actions">
+            <a class="button button-primary" href="demo/index.html?case=1">Explore a case</a>
+            <a class="underlink" href="#workflow">See the workflow</a>
+          </div>
+          <p class="hero-note">No sign-in. Two fictional patient charts.</p>
+        </div>
+
+        <section class="preview" aria-labelledby="preview-title">
+          <div class="preview-top">
+            <div>
+              <p class="eyebrow">Timeline preview</p>
+              <h2 id="preview-title">Pregnancy episode</h2>
+            </div>
+            <span class="case-tag">Fictional case <b>SYN-001</b></span>
+          </div>
+          <div class="milestones" role="group" aria-label="Explore pregnancy milestones">
+            <button type="button" class="milestone" data-milestone="prenatal" aria-pressed="true">
+              <span class="milestone-point" aria-hidden="true"></span>
+              <span class="milestone-date">Apr 14</span>
+              <strong>Prenatal</strong>
+            </button>
+            <button type="button" class="milestone" data-milestone="delivery" aria-pressed="false">
+              <span class="milestone-point" aria-hidden="true"></span>
+              <span class="milestone-date">Apr 16</span>
+              <strong>Delivery</strong>
+            </button>
+            <button type="button" class="milestone" data-milestone="postpartum" aria-pressed="false">
+              <span class="milestone-point" aria-hidden="true"></span>
+              <span class="milestone-date">Apr 18</span>
+              <strong>Postpartum</strong>
+            </button>
+          </div>
+          <div class="evidence-card" id="evidence-card" aria-live="polite" aria-atomic="true">
+            <div class="source-line"><span class="source-type" id="source-type">Vital sign</span><span id="source-date">Apr 14, 2025</span></div>
+            <h3 id="source-title">Blood pressure</h3>
+            <p id="source-value" class="source-value">148/96 mmHg</p>
+            <p id="source-name" class="source-name">Prenatal visit flowsheet</p>
+            <p id="source-context" class="source-context">Two elevated readings at the prenatal visit led to a triage referral for observation.</p>
+          </div>
+          <a class="underlink preview-link" href="demo/index.html?case=1">Open the full chart</a>
+        </section>
+      </div>
+    </section>
+
+    <section class="shell workflow" id="workflow" aria-labelledby="workflow-title">
+      <div class="workflow-intro">
+        <p class="eyebrow">The workflow</p>
+        <h2 id="workflow-title">From scattered records to a documented review.</h2>
+      </div>
+      <div class="workflow-items">
+        <article>
+          <div class="workflow-icon icon-timeline" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>Follow the timeline</h3>
+          <p>See clinical events by gestational week and trace trends across prenatal care, delivery, and postpartum follow-up.</p>
+        </article>
+        <article>
+          <div class="workflow-icon icon-evidence" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>Inspect the evidence</h3>
+          <p>Open notes and individual records, search the chart, and trace model-surfaced evidence back to its source.</p>
+        </article>
+        <article>
+          <div class="workflow-icon icon-review" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>Record your assessment</h3>
+          <p>Review the chart alongside a structured assessment, then export your submitted demo results as a CSV.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="shell closing-inner">
+        <div>
+          <h2>Try the reviewer’s view.</h2>
+          <p>Open either fictional pregnancy episode and work through the chart yourself.</p>
+        </div>
+        <a class="button button-primary" href="demo/index.html">Browse demo cases</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="shell footer-inner"><span class="footer-logo">ChartLens</span><span>Interactive demonstration with fictional data</span></div>
+  </footer>
+</body>
+</html>

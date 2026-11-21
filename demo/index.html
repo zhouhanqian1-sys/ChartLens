@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChartLens | Interactive Demo</title>
+  <meta name="description" content="Explore pregnancy chart review with fictional cases in ChartLens.">
+  <link rel="stylesheet" href="timeline.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fff; --canvas: #ECF0F5; --card: #F6F8FB;
+      --ink: #1A2B3D; --muted: #4A5D73; --line: #BCC8D6; --rule: #DBE2EA;
+      --accent: #1F5FA8; --accent-strong: #1B4F8F; --accent-soft: #E6EEF8; --band: #D3E2F3;
+      --amber: #fff1bd; --shadow: none;
+      font: 13px/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--canvas); color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, select, input, textarea { color: inherit; font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .52; }
+    [hidden] { display: none !important; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 2px solid #2A6FC2; outline-offset: 2px; }
+    h1, h2, h3, p, dd, dl, ol, fieldset, legend { margin: 0; }
+    h1 { font-size: 1.45rem; line-height: 1.15; letter-spacing: -.026em; }
+    h2 { font-size: 1.04rem; line-height: 1.3; letter-spacing: -.013em; }
+    h3 { font-size: .89rem; }
+    small, .meta { color: var(--muted); font-size: .79rem; }
+    strong { font-weight: 680; }
+    .shell { width: min(100% - 28px, 1500px); margin: auto; }
+    .card { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 3px; box-shadow: var(--shadow); }
+    .mast { width: 100%; margin: 0; padding: 5px max(14px, calc((100% - 1500px) / 2)); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; border: 0; border-radius: 0; background: var(--accent-strong); color: #fff; box-shadow: none; }
+    .mast .button { padding: 3px 9px; border-color: #ffffff66; background: transparent; color: #fff; }
+    .mast .button:hover:not(:disabled) { border-color: #fff; background: #ffffff1f; }
+    .home { display: grid; gap: 12px; padding-bottom: 26px; }
+    .home-card { padding: 14px 16px; }
+    .home-card h2 { margin: -14px -16px 11px; padding: 7px 16px; border-bottom: 1px solid var(--line); background: #E3ECF7; color: #12305A; font-size: 1.08rem; }
+    .warning { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 10px; padding: 8px 11px; border: 1px solid #E0B44B; border-left: 4px solid #C98A00; background: #FFF6DD; color: #5C3F00; font-size: .92rem; }
+    .warning strong { color: #4A3200; }
+    .warning-icon { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: #C98A00; color: #fff; font-size: .8rem; font-weight: 800; }
+    .brand .study { display: inline-block; width: auto; height: auto; margin-left: 4px; padding: 1px 8px; border: 1px solid #ffffff55; border-radius: 3px; background: #ffffff1a; color: #fff; font-size: .86rem; font-weight: 600; letter-spacing: 0; }
+    .text-link { padding: 0; border: 0; background: none; color: #fff; font-size: .9rem; font-weight: 620; text-decoration: underline; text-underline-offset: 2px; }
+    .home-actions { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .home-card .steps { margin-bottom: 8px; }
+    .patients { font-size: .88rem; }
+    .patients th, .patients td { padding: 9px 8px; vertical-align: middle; }
+    .patients td:first-child { font-weight: 680; }
+    .patients td:last-child { text-align: right; }
+    .patients + .meta, .table-wrap + .meta { margin-top: 9px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .queue { flex-basis: 100%; display: grid; gap: 4px; padding-top: 5px; border-top: 1px solid #ffffff33; }
+    .queue-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+    .tabbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 3px; margin: 0 0 12px; padding: 6px max(14px, calc((100% - 1500px) / 2)) 0; border-bottom: 1px solid var(--line); background: #DCE5F0; }
+    .tab { display: inline-flex; align-items: center; gap: 2px; border: 1px solid transparent; border-bottom: 0; border-radius: 3px 3px 0 0; background: #EDF2F8; color: #2B3D52; }
+    .tab[aria-current="page"] { margin-bottom: -1px; border-color: var(--line); border-top: 3px solid var(--accent); background: var(--canvas); color: var(--ink); }
+    .tab-main { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 0; background: none; font-size: .96rem; font-weight: 660; }
+    .tab-main small { font-weight: 560; }
+    .tab-close { margin-right: 5px; padding: 1px 5px; border: 0; border-radius: 3px; background: none; color: var(--muted); font-size: 1rem; line-height: 1; }
+    .tab-close:hover { background: #C9D5E3; color: var(--ink); }
+    .tab:not([aria-current="page"]):hover { background: #F6F8FB; }
+    .queue-switch select { width: auto; max-width: 17rem; padding: 5px 7px; background: var(--paper); font-size: .8rem; font-weight: 620; }
+    .queue .meta { font-size: .74rem; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.06rem; font-weight: 780; }
+    .brand span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 3px; background: #fff; color: var(--accent-strong); font-size: .69rem; letter-spacing: .04em; }
+    .brand span { flex: none; }
+    .brand { align-items: baseline; gap: 14px; }
+    .brand .wordmark { display: inline; width: auto; height: auto; border-radius: 0; background: none; color: #fff; font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+    .brand .wordmark b { color: #F5C04E; font-weight: 800; }
+    .brand { flex-wrap: wrap; }
+    .brand .brand-task { display: inline; width: auto; height: auto; background: none; color: #D5E3F5; font-size: .92rem; font-weight: 500; letter-spacing: 0; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(15rem, 32%, 23rem); align-items: start; gap: 12px; padding-bottom: 26px; }
+    .chart { container: chart / inline-size; padding: 13px 14px 15px; }
+    .case-header { display: flex; justify-content: space-between; align-items: start; gap: 9px; padding: 1px 0 10px; border-bottom: 1px solid var(--rule); }
+    .step { margin: 0; padding: 7px 14px; border-bottom: 1px solid var(--line); background: #E3ECF7; color: #12305A; font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
+    .chart > .step { margin: -13px -14px 11px; }
+    .side .card > .step { margin: -11px -11px 10px; padding-inline: 11px; }
+    .status { padding: 3px 8px; border-radius: 3px; color: #53667d; background: #eef2f6; font-size: .7rem; font-weight: 720; white-space: nowrap; }
+    .status[data-status="In progress"] { color: #163E72; background: #E6EEF8; }
+    .status[data-status="Paused"] { color: #795408; background: #fff8e6; }
+    .status[data-status="Done"] { color: #0f6558; background: #e8f7f2; }
+    .jump-review { display: none; color: var(--accent); font-size: .78rem; margin-top: 4px; }
+
+    .chart-lock { margin-top: 14px; padding: 22px 18px; border: 1px solid var(--line); border-radius: 3px; background: var(--accent-soft); display: grid; justify-items: start; gap: 9px; }
+    .chart-lock p { max-width: 62ch; font-size: .9rem; }
+    .button.big { padding: 10px 22px; font-size: 1rem; }
+
+    .facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding-top: 7px; }
+    .facts div { padding: 6px 7px; border: 1px solid var(--rule); border-radius: 3px; background: var(--card); }
+    .facts dt { color: var(--muted); font-size: .7rem; line-height: 1.25; }
+    .facts dd { margin-top: 3px; overflow-wrap: anywhere; font-weight: 680; font-size: .82rem; }
+
+    .section-head, .toolbar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 7px; }
+    .block { margin-top: 13px; }
+    /* Each chart section is a bordered panel with a coloured left edge and a tinted
+       heading: green for what the chart records, purple for what the model says. */
+    #chart-content > section { --edge: #2E8B6F; --tint: #E3F2EC; --head: #14503D; margin-top: 10px; padding: 0 10px 10px; border: 1px solid var(--line); border-left: 3px solid var(--edge); background: var(--paper); }
+    #chart-content > #review-evidence { --edge: #6B4FA0; --tint: #ECE7F6; --head: #3A2A66; }
+    #chart-content h2 { display: inline-block; margin: 0 0 8px -10px; padding: 4px 16px 4px 10px; border-radius: 0 0 12px 0; background: var(--tint); color: var(--head); font-size: 1rem; }
+    #chart-content .section-head { margin-bottom: 0; }
+    .model-link { color: #5A3F92; }
+    /* The model's classification: one style for every result, so no result looks more urgent than another. */
+    #model-class { display: inline-block; margin-left: 4px; padding: 1px 10px; border: 1px solid #6B4FA0; border-radius: 3px; background: #6B4FA0; color: #fff; font-size: .95rem; font-weight: 700; vertical-align: 1px; }
+    .kind { color: var(--muted); }
+    .raised, .record-link.raised { color: #B3261E; font-weight: 700; }
+    .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .key { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 7px 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); text-align: left; }
+    button.key:hover { border-color: #8FB0D6; background: var(--accent-soft); }
+    .key-name { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; color: var(--muted); font-size: .74rem; font-weight: 600; }
+    .tag { flex: none; padding: 0 5px; border-radius: 3px; background: #DCE7F4; color: #1B4F8F; font-size: .66rem; font-weight: 760; letter-spacing: .03em; }
+    .key-value { font-size: 1.02rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+    .key-value.none { color: var(--muted); font-size: .84rem; font-weight: 600; }
+    .key small { line-height: 1.3; }
+    .key-link { display: inline-flex; align-items: center; gap: 3px; align-self: flex-end; margin-top: auto; padding-top: 4px; color: var(--accent); font-size: .74rem; font-weight: 640; }
+    .key-link svg { width: 11px; height: 11px; }
+    button.key:hover .key-link { text-decoration: underline; }
+
+    .evidence-groups { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-content: start; gap: 8px; }
+    .evidence-group { min-width: 0; display: grid; align-content: start; gap: 5px; }
+    .evidence-groups > :only-child { grid-column: 1 / -1; }
+    .evidence-group > h3 { color: #3F5268; font-size: .76rem; }
+    .lead { min-width: 0; display: grid; gap: 3px; padding: 7px 8px; border: 1px solid var(--rule); background: var(--card); border-radius: 3px; overflow-wrap: anywhere; }
+    .lead-title { font-size: .88rem; }
+    code { font: .7rem ui-monospace, "SFMono-Regular", Consolas, monospace; overflow-wrap: anywhere; color: #1B4F8F; background: #E6EEF8; padding: 2px 4px; border-radius: 3px; }
+    .excerpt { font-size: .81rem; overflow-wrap: anywhere; }
+    mark { background: var(--amber); color: #31290c; border-radius: 3px; padding-inline: 1px; }
+    mark:focus { outline: 2px solid #966600; outline-offset: 3px; }
+    mark.target { background: #ffe199; }
+    mark.hit { background: #cfe3ff; color: #12305a; }
+    .text-button, .record-link, summary { color: var(--accent); background: transparent; border: 0; padding: 1px 0; font-weight: 660; font-size: .8rem; text-align: left; }
+    .text-button, .record-link { justify-self: start; }
+    .text-button:hover, .record-link:hover, summary:hover { text-decoration: underline; }
+    summary { cursor: pointer; }
+    .lead details > div { display: grid; justify-items: start; gap: 3px; border-top: 1px solid var(--rule); margin-top: 3px; padding-top: 3px; }
+
+    .model-link { display: flex; margin: 8px 0 0 auto; padding: 2px 0; border: 0; background: none; }
+    .model-link:hover { text-decoration: underline; }
+    .model-details { font-size: .82rem; }
+    .model-details p { margin-top: 6px; max-width: 78ch; }
+    .model-details > p:first-child { margin-top: 0; }
+    .model-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+    .model-numbers > div { padding: 7px 9px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); }
+    .model-numbers dt { color: var(--muted); font-size: .76rem; font-weight: 600; }
+    .model-numbers dd { margin-top: 2px; }
+    .model-numbers b { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+    .scale { position: relative; height: 6px; margin: 6px 0 3px; border-radius: 3px; background: #e2e9f1; }
+    .scale i { position: absolute; top: -3px; width: 3px; height: 12px; margin-left: -1px; border-radius: 2px; background: var(--accent); }
+    .scale-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: .7rem; }
+    .model-details h3 { margin-top: 11px; }
+    .model-details table { margin-top: 5px; }
+    .found { font-weight: 680; }
+    .not-found { color: var(--muted); }
+
+    .clinical { min-width: 0; }
+    .chart-entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+    .entry { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); color: var(--accent); font-size: .86rem; font-weight: 660; text-align: left; }
+    .entry small { font-weight: 560; }
+    .entry svg { flex: none; width: 12px; height: 12px; transition: transform .15s; }
+    .entry:hover { border-color: #8FB0D6; background: var(--accent-soft); }
+    .entry[aria-expanded="true"] { border-color: #86AEDD; background: var(--accent-soft); }
+    .entry[aria-expanded="true"] svg { transform: rotate(90deg); }
+    .chart-open { margin-top: 8px; border: 1px solid var(--line); border-radius: 3px; }
+    .chart-tools { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 7px 9px; border-bottom: 1px solid var(--rule); background: var(--card); border-radius: 3px 3px 0 0; }
+    .chart-tools .meta { margin-right: auto; }
+    .chart-tools input[type="search"] { width: min(100%, 15rem); background: var(--paper); }
+    .chart-tools select { width: auto; background: var(--paper); }
+    .chart-tools input, .chart-tools select { font-size: .82rem; padding: 5px 7px; }
+    .field { display: grid; gap: 3px; min-width: 0; color: var(--muted); font-size: .79rem; font-weight: 570; }
+    select, input[type="search"], input[type="text"], textarea { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 3px; background: #F2F5F8; padding: 6px 7px; color: var(--ink); }
+    textarea { resize: vertical; }
+    .panel { min-width: 0; max-height: min(34rem, 72vh); overflow-y: auto; padding: 10px 11px 12px; }
+    .panel:focus-visible { outline-offset: -2px; }
+    .panel .toolbar .field { width: min(100%, 18rem); }
+    .jump-context { padding: 6px 8px; margin-block: 6px; color: #1B4F8F; background: var(--accent-soft); border-radius: 3px; font-size: .82rem; }
+    .notes-layout { display: grid; grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); align-items: start; gap: 14px; }
+    .note-list { position: sticky; top: 0; display: grid; gap: 4px; }
+    .note-list h3 { color: #3F5268; font-size: .76rem; margin-bottom: 2px; }
+    .note-choice { display: grid; gap: 1px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--card); font-size: .82rem; font-weight: 620; text-align: left; }
+    .note-choice small { font-weight: 500; }
+    .note-choice:hover { border-color: #8FB0D6; }
+    .note-choice[aria-current="true"] { border-color: #86AEDD; background: var(--accent-soft); color: #163E72; }
+    .note { max-width: 80ch; }
+    .note p { padding-block: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .back { display: inline-block; padding-block: 7px 3px; font-size: .8rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .8rem; }
+    th { font-size: .73rem; font-weight: 680; color: var(--muted); background: #EDF1F6; }
+    th, td { padding: 5px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .records td:first-child { white-space: nowrap; }
+    .records td small { display: block; }
+    tr.active td { background: var(--accent-soft); }
+    .source-detail { padding: 8px; margin-block: 7px; border: 1px solid var(--line); border-radius: 3px; }
+    .fields { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 9px; font-size: .8rem; margin-top: 6px; }
+    .fields dt { color: var(--muted); }
+    .fields dd { overflow-wrap: anywhere; }
+    .table-nav { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; }
+
+    .side { display: grid; gap: 10px; min-width: 0; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; }
+    .side .card { padding: 11px; }
+    .queue-progress { flex: 1; display: flex; align-items: center; gap: 12px; color: #fff; font-size: .9rem; }
+    .queue-label { color: #D5E3F5; font-weight: 600; }
+    .bar { flex: 0 1 26rem; height: 10px; border-radius: 5px; background: #ffffff2e; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; border-radius: 5px; background: #8FD19E; transition: width .3s; }
+    .queue-count { font-weight: 700; white-space: nowrap; }
+    .queue-breakdown { color: #D5E3F5; white-space: nowrap; }
+    .button { border: 1px solid var(--line); padding: 5px 9px; border-radius: 3px; background: var(--paper); font-size: .8rem; font-weight: 620; }
+    .button:hover:not(:disabled) { border-color: #8FB0D6; background: var(--accent-soft); }
+    .primary { background: #1F5FA8; color: #fff; border-color: #1F5FA8; }
+    .primary:hover:not(:disabled) { background: #163E72; color: #fff; }
+
+    .timer { display: grid; gap: 6px; margin-top: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+    .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--card); font-size: .84rem; }
+    .timer-row b { margin-left: 6px; font-size: .95rem; font-variant-numeric: tabular-nums; }
+
+    .side form { display: grid; gap: 9px; margin-top: 9px; }
+    .item { min-width: 0; border: 0; padding: 0; display: grid; gap: 5px; }
+    .item + .item { padding-top: 9px; border-top: 1px solid var(--rule); }
+    .item legend { float: left; width: 100%; padding: 0; margin-bottom: 2px; font-size: .86rem; font-weight: 680; }
+    .item legend + * { clear: both; }
+    .item.summary-item { padding: 9px; border: 1px solid var(--line); border-radius: 3px; background: var(--card); }
+    .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .choices label { position: relative; min-width: 0; }
+    .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .choices input + span { display: block; padding: 6px 3px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); text-align: center; font-size: .8rem; font-weight: 620; }
+    .choices input:hover:not(:disabled) + span { border-color: #8FB0D6; }
+    .choices input:checked + span { background: #1F5FA8; border-color: #1F5FA8; color: #fff; }
+    .choices input:focus-visible + span { outline: 2px solid #2A6FC2; outline-offset: 2px; }
+    .choices input:disabled { cursor: default; }
+    .choices input:disabled:not(:checked) + span { opacity: .45; }
+    .brief { position: relative; color: #3F5268; font-size: .79rem; line-height: 1.35; }
+    .info { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 2px; border: 1px solid #8ea6c0; border-radius: 50%; color: var(--accent); font: italic 700 .68rem Georgia, serif; cursor: help; vertical-align: 1px; }
+    .tip { display: none; position: absolute; z-index: 5; top: calc(100% + 5px); left: 0; padding: 7px 9px; border-radius: 3px; background: #1A2B3D; color: #fff; font: 500 .76rem/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-align: left; box-shadow: 0 6px 18px #1A2B3D33; pointer-events: none; }
+    .info .tip { right: 0; }
+    .info:hover .tip, .info:focus .tip, .choices label:hover .tip, .choices input:focus-visible ~ .tip { display: block; }
+    .choices .tip { width: max-content; max-width: 15rem; }
+    .choices label:nth-child(2) .tip { left: 50%; transform: translateX(-50%); }
+    .choices label:nth-child(3) .tip { left: auto; right: 0; }
+    .check { display: flex; align-items: flex-start; gap: 6px; font-size: .8rem; color: #2B3D52; }
+    .check input { margin-top: 3px; }
+    .form-actions { display: grid; gap: 5px; }
+    .success { display: grid; gap: 10px; padding: 11px 12px; border: 1px solid #8FCB9F; border-left: 5px solid #1E7A3C; background: #E6F4EA; }
+    .success:focus { outline: none; }
+    .success-head { display: flex; align-items: flex-start; gap: 10px; }
+    .success-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #1E7A3C; color: #fff; font-size: 1rem; font-weight: 800; }
+    .success h3 { color: #124D25; font-size: 1.15rem; line-height: 1.3; }
+    .success p { margin-top: 2px; color: #1F5130; font-size: .9rem; }
+    .success-actions { display: grid; gap: 5px; }
+
+    .detail { width: min(46rem, 100% - 24px); max-height: min(88vh, 54rem); padding: 0; border: 1px solid var(--line); border-radius: 3px; color: var(--ink); box-shadow: 0 18px 50px #1A2B3D40; }
+    .detail::backdrop { background: #1A2B3D66; }
+    .note p { white-space: pre-wrap; }
+    .detail-body { display: grid; gap: 10px; padding: 14px 16px 16px; }
+    .detail-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .detail-value { font-size: 1.25rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+    .detail h3 { margin-bottom: 5px; }
+    .steps { padding-left: 1.25rem; display: grid; gap: 4px; font-size: .92rem; }
+    .detail-list { max-height: 15rem; overflow-y: auto; border: 1px solid var(--rule); border-radius: 3px; }
+    .detail-list thead th { position: sticky; top: 0; }
+    .detail .note { max-height: 22rem; overflow-y: auto; padding: 2px 10px; border: 1px solid var(--rule); border-radius: 3px; background: var(--card); }
+
+    @container chart (max-width: 620px) {
+      .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .notes-layout { grid-template-columns: 1fr; }
+      .note-list { position: static; }
+      .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @container chart (max-width: 400px) {
+      .evidence-groups, .model-numbers, .chart-entries { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .shell { width: calc(100% - 16px); }
+      .workspace { grid-template-columns: minmax(0,1fr); gap: 9px; }
+      .side { position: static; max-height: none; overflow: visible; }
+      .chart { padding-inline: 10px; }
+      .jump-review { display: inline-block; }
+    }
+  </style>
+  <script src="demo-data.js" defer></script>
+  <script src="chartlens-client.js" defer></script>
+  <script src="timeline.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="shell card mast">
+    <div class="brand"><span class="wordmark">Chart<b>Lens</b></span><span class="brand-task">Pregnancy chart review</span><span class="study">Fictional cases</span></div>
+    <a class="text-link" href="../index.html">Product overview</a>
+    <section class="queue" id="review-list" aria-label="Progress">
+      <div class="queue-row">
+        <div class="queue-progress">
+          <span class="queue-label">Progress</span>
+          <div class="bar" id="progress" role="progressbar" aria-label="Patients reviewed" aria-valuemin="0"><i id="progress-fill"></i></div>
+          <span class="queue-count" id="progress-text"></span>
+          <span class="queue-breakdown" id="progress-breakdown"></span>
+        </div>
+      </div>
+    </section>
+  </header>
+  <nav class="tabbar" id="tabbar" aria-label="Open pages"></nav>
+  <noscript><p class="shell">Enable JavaScript to open the interactive demo.</p></noscript>
+  <main class="shell home" id="home" hidden>
+    <section class="card home-card" aria-labelledby="patients-heading">
+      <h2 id="patients-heading">Demo cases</h2>
+      <p class="warning" id="retention" role="note"><span class="warning-icon" aria-hidden="true">!</span>
+        <span data-retention><strong>These two pregnancy charts are fictional.</strong> Assessments stay in this tab until you refresh or close it. You can download completed reviews as a CSV.</span></p>
+      <div class="home-actions">
+        <button type="button" class="button" id="export-results" aria-describedby="retention" disabled>Download results (CSV)</button>
+      </div>
+      <div class="table-wrap"><table class="patients" aria-labelledby="patients-heading">
+        <thead><tr><th scope="col">Demo case</th><th scope="col">Status</th><th scope="col">Review time</th><th scope="col">Your overall answer</th><th scope="col"><span class="sr">Action</span></th></tr></thead>
+        <tbody id="patient-rows"></tbody>
+      </table></div>
+      <nav class="table-nav" id="patient-pages" aria-label="Patient list pages" hidden>
+        <button type="button" class="button" id="previous-patients">Previous</button>
+        <span class="meta" id="patient-range" aria-live="polite"></span>
+        <button type="button" class="button" id="more-patients">Next</button>
+      </nav>
+    </section>
+  </main>
+  <main class="shell workspace" id="review" hidden>
+    <article class="card chart" aria-labelledby="patient">
+      <p class="step">Step 1: Review the patient chart</p>
+      <header class="case-header">
+        <div><h1 id="patient" tabindex="-1"></h1><a class="jump-review" href="#assessment-heading">Go to Step 2: Fill in your assessment</a></div>
+        <span id="case-status" class="status"></span>
+      </header>
+      <section id="chart-lock" class="chart-lock" aria-label="Review paused" hidden>
+        <h2>Review paused</h2>
+        <p role="status">The chart is hidden while you are paused, and paused time is not counted.</p>
+        <button type="button" class="button primary big" data-action="resume">Resume review</button>
+      </section>
+      <div id="chart-content" hidden>
+      <section class="block" aria-labelledby="facts-heading">
+        <h2 id="facts-heading">Pregnancy summary</h2>
+        <dl id="case-facts" class="facts"></dl>
+      </section>
+      <section class="block" aria-labelledby="keys-heading">
+        <div class="section-head"><h2 id="keys-heading">Key measurements</h2></div>
+        <div id="keys" class="keys"></div>
+      </section>
+      <section class="block" id="review-evidence" aria-labelledby="lead-heading">
+        <div class="section-head">
+          <h2 id="lead-heading">Illustrative model classification: <span id="model-class"></span></h2>
+          <button type="button" id="toggle-leads" class="text-button" aria-expanded="false" aria-controls="leads"></button>
+        </div>
+        <div id="leads" class="evidence-groups"></div>
+        <button type="button" id="open-model" class="key-link model-link">Model details <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></button>
+      </section>
+      <section class="clinical" aria-labelledby="chart-heading">
+        <h2 id="chart-heading">Full patient chart</h2>
+        <div class="chart-entries">
+          <button class="entry" type="button" data-tab="timeline" aria-expanded="false" aria-controls="chart-open"><span>Timeline</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></button>
+          <button class="entry" type="button" data-tab="notes" aria-expanded="false" aria-controls="chart-open"><span>Notes <small id="count-notes"></small></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></button>
+          <button class="entry" type="button" data-tab="structured" aria-expanded="false" aria-controls="chart-open"><span>Labs, vitals &amp; other records <small id="count-records"></small></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></button>
+        </div>
+        <div id="chart-open" class="chart-open" hidden>
+          <div class="chart-tools">
+            <p class="meta" id="chart-count" aria-live="polite"></p>
+            <input type="search" id="chart-search" aria-label="Search the chart" placeholder="Search notes and records">
+            <select id="time-order" aria-label="Order"><option>Oldest first</option><option>Newest first</option></select>
+          </div>
+          <div id="chart-panel" class="panel" tabindex="0"></div>
+        </div>
+      </section>
+      </div>
+    </article>
+    <aside class="side" aria-label="Review workspace">
+      <section class="card" aria-labelledby="assessment-heading">
+        <h2 id="assessment-heading" class="step" tabindex="-1">Step 2: Fill in your assessment</h2>
+        <section class="timer" aria-label="Review time">
+          <div class="timer-row" id="timer-row">
+            <span><span id="timer-state" role="status">Review time</span><b id="timer-adjusted">00:00</b></span>
+            <button type="button" class="button" data-action="pause" hidden>Pause</button>
+            <button type="button" class="button primary" data-action="resume" hidden>Resume</button>
+          </div>
+          <p class="meta" id="timer-help"></p>
+        </section>
+        <form id="assessment" hidden>
+          <div id="assessment-fields" style="display:grid;gap:9px"></div>
+          <label class="field" id="missing-label" hidden>What information is missing? (optional) <textarea name="missing_reason" rows="2"></textarea></label>
+          <label class="field">Review note (optional) <textarea name="rationale" rows="2"></textarea></label>
+          <div class="form-actions">
+            <button type="submit" class="button primary" id="submit-assessment">Submit assessment</button>
+            <p class="meta" id="assessment-status" role="status"></p>
+            <section class="success" id="submitted-box" tabindex="-1" aria-labelledby="submitted-title" hidden>
+              <div class="success-head"><span class="success-icon" aria-hidden="true">✓</span>
+                <div><h3 id="submitted-title"></h3><p id="submitted-detail"></p></div></div>
+              <div class="success-actions">
+                <button type="button" class="button primary" id="next-patient" hidden>Next patient</button>
+                <button type="button" class="button" id="back-list">Back to patient list</button>
+                <button type="button" class="button" id="edit-answers">Change my answers</button>
+              </div>
+            </section>
+          </div>
+        </form>
+      </section>
+    </aside>
+  </main>
+  <dialog id="detail" class="detail" aria-labelledby="detail-title"><div id="detail-body" class="detail-body"></div></dialog>
+</body>
+</html>
